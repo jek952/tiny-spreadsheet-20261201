@@ -6,35 +6,20 @@ const TH=e=>{throw e},ck=v=>iE(v)?TH(v):v
 const NT=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?$/
 const tN=s=>{const t=s.trim();return t==''||!NT.test(t)?VAL:t.endsWith('%')?+t.slice(0,-1)/100:+t}
 const iN=v=>typeof v=='number',iS=v=>typeof v=='string',iB=v=>typeof v=='boolean'
-const toN=v=>v===null?0:iN(v)?v:iB(v)?+v:iS(v)?ck(tN(v)):TH(v)
-const TOT=v=>v===null?'':iS(v)?v:iB(v)?(v?'TRUE':'FALSE'):iN(v)?''+ +v.toPrecision(15):TH(v)
-const toB=v=>v===null?false:iB(v)?v:iN(v)?v!==0:iS(v)?(v.toUpperCase()=='TRUE'||(v.toUpperCase()=='FALSE'?false:TH(VAL))):TH(v)
-const tI=v=>M.trunc(toN(v))
-const fmt=v=>v===null?'0':iN(v)?''+v:iB(v)?(v?'TRUE':'FALSE'):iS(v)?JSON.stringify(v):v.e
-const K=(c,r)=>c*1000+r
-const CC=x=>x.toUpperCase().charCodeAt(0)-64
-const RR=/^\$?([A-Za-z])\$?(\d+)$/
-const tr=v=>iN(v)?0:iS(v)?1:2
-const bl=o=>iS(o)?'':iB(o)?false:0
-const cmp3=(a,b)=>{const t=tr(a);if(t==0)return a<b?-1:a>b?1:0;if(t==1){const x=a.toLowerCase(),y=b.toLowerCase();return x<y?-1:x>y?1:0}return a===b?0:a?1:-1}
-const vs=s=>s>=61&&s<2958466
+const toN=v=>v===null?0:iN(v)?v:iB(v)?+v:iS(v)?ck(tN(v)):TH(v),TOT=v=>v===null?'':iS(v)?v:iB(v)?(v?'TRUE':'FALSE'):iN(v)?''+ +v.toPrecision(15):TH(v),toB=v=>v===null?false:iB(v)?v:iN(v)?v!==0:iS(v)?(v.toUpperCase()=='TRUE'||(v.toUpperCase()=='FALSE'?false:TH(VAL))):TH(v),tI=v=>M.trunc(toN(v)),fmt=v=>v===null?'0':iN(v)?''+v:iB(v)?(v?'TRUE':'FALSE'):iS(v)?JSON.stringify(v):v.e
+const K=(c,r)=>c*1000+r,CC=x=>x.toUpperCase().charCodeAt(0)-64,RR=/^\$?([A-Za-z])\$?(\d+)$/,tr=v=>iN(v)?0:iS(v)?1:2,bl=o=>iS(o)?'':iB(o)?false:0,cmp3=(a,b)=>{const t=tr(a);if(t==0)return a<b?-1:a>b?1:0;if(t==1){const x=a.toLowerCase(),y=b.toLowerCase();return x<y?-1:x>y?1:0}return a===b?0:a?1:-1},vs=s=>s>=61&&s<2958466
 let CL,CA,CI,PS,PI,REFS
-const W=()=>{while(PS[PI]==' ')PI++}
-const PK=()=>{W();return PS[PI]}
-const EAT=t=>{W();if(PS.startsWith(t,PI)){PI+=t.length;return 1}return 0}
-const OPS=[['<=','>=','<>','=','<','>'],['&'],['+','-'],['*','/']]
+const W=()=>{while(PS[PI]==' ')PI++},PK=()=>{W();return PS[PI]},EAT=t=>{W();if(PS.startsWith(t,PI)){PI+=t.length;return 1}return 0},OPS=[['<=','>=','<>','=','<','>'],['&'],['+','-'],['*','/']]
 const BIN=l=>{if(l>3)return PW()
 let a=BIN(l+1)
 for(;;){W();let op=null;for(const o of OPS[l])if(PS.startsWith(o,PI)){op=o;break}
 if(!op)break;PI+=op.length;a={k:5,op,a,b:BIN(l+1)}}
 return a}
-const PW=()=>{let a=UN();while(PK()=='^'){PI++;a={k:5,op:'^',a,b:UN()}}return a}
-const UN=()=>{const c=PK();if(c=='-'||c=='+'){PI++;return{k:6,op:c,x:UN()}}return PF()}
-const PF=()=>{let a=PR();while(PK()=='%'){PI++;a={k:7,x:a}}return a}
+const PW=()=>{let a=UN();while(PK()=='^'){PI++;a={k:5,op:'^',a,b:UN()}}return a},UN=()=>{const c=PK();if(c=='-'||c=='+'){PI++;return{k:6,op:c,x:UN()}}return PF()},PF=()=>{let a=PR();while(PK()=='%'){PI++;a={k:7,x:a}}return a}
 const PR=()=>{W();const s=PS,c=s[PI]
 if(c=='('){PI++;const n=BIN(0);EAT(')');return n}
 if(c=='"'){PI++;let o='';for(;;){const ch=s[PI++];if(ch=='"'){if(s[PI]=='"'){o+='"';PI++}else break}else o+=ch}return{k:1,v:o}}
-if(c>='0'&&c<='9'||c=='.'){const m=/^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(s.slice(PI));PI+=m[0].length;return{k:0,v:+m[0]}}
+if(/[\d.]/.test(c)){const m=/^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(s.slice(PI));PI+=m[0].length;return{k:0,v:+m[0]}}
 const m=/^\$?[A-Za-z]+\$?\d*/.exec(s.slice(PI))
 if(m){const w=m[0];PI+=w.length;const rm=RR.exec(w)
 if(!rm){let j=PI;while(s[j]==' ')j++
