@@ -1,6 +1,7 @@
 import{mkdirSync as MK,readdirSync as RD,readFileSync as RF,writeFileSync as WF}from'node:fs'
 const M=Math,F=M.floor,FIN=Number.isFinite
-const E=c=>({e:c}),iE=v=>v!==null&&typeof v=='object',DIV=E('#DIV/0!'),VAL=E('#VALUE!'),REF=E('#REF!'),NAME=E('#NAME?'),NA=E('#N/A'),NUM=E('#NUM!'),CIRC=E('#CIRC!')
+const E=c=>({e:c}),iE=v=>v!==null&&typeof v=='object'
+const[DIV,VAL,REF,NAME,NA,NUM,CIRC]='#DIV/0! #VALUE! #REF! #NAME? #N/A #NUM! #CIRC!'.split(' ').map(E)
 const TH=e=>{throw e},ck=v=>iE(v)?TH(v):v
 const NT=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?$/
 const tN=s=>{const t=s.trim();return t==''||!NT.test(t)?VAL:t.endsWith('%')?+t.slice(0,-1)/100:+t}
@@ -35,16 +36,16 @@ if(c=='('){PI++;const n=BIN(0);EAT(')');return n}
 if(c=='"'){PI++;let o='';for(;;){const ch=s[PI++];if(ch=='"'){if(s[PI]=='"'){o+='"';PI++}else break}else o+=ch}return{k:1,v:o}}
 if(c>='0'&&c<='9'||c=='.'){const m=/^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(s.slice(PI));PI+=m[0].length;return{k:0,v:+m[0]}}
 const m=/^\$?[A-Za-z]+\$?\d*/.exec(s.slice(PI))
-if(m){const w=m[0];let j=PI+w.length;while(s[j]==' ')j++
-if(s[j]=='('&&/^[A-Za-z]+$/.test(w)){PI=j+1;const A=[];W();if(s[PI]!=')'){A.push(BIN(0));while(EAT(','))A.push(BIN(0))}EAT(')');return{k:8,N:w.toUpperCase(),A}}
-const rm=RR.exec(w)
-if(rm){PI+=w.length;const col=CC(rm[1]),row=+rm[2]
+if(m){const w=m[0];PI+=w.length;const rm=RR.exec(w)
+if(!rm){let j=PI;while(s[j]==' ')j++
+if(s[j]=='('){PI=j+1;const A=[];W();if(s[PI]!=')'){A.push(BIN(0));while(EAT(','))A.push(BIN(0))}EAT(')');return{k:8,N:w.toUpperCase(),A}}
+const up=w.toUpperCase();if(up=='TRUE')return{k:2,v:true};if(up=='FALSE')return{k:2,v:false};return{k:9}}
+const col=CC(rm[1]),row=+rm[2]
 if(PK()==':'){PI++;const w2=/^\$?[A-Za-z]\$?\d+/.exec(s.slice(PI))[0];PI+=w2.length;const r2=RR.exec(w2),c2=CC(r2[1]),rw2=+r2[2]
 const a=M.min(col,c2),b=M.min(row,rw2),cc=M.max(col,c2),dd=M.max(row,rw2)
 for(let r=b;r<=dd;r++)for(let c=a;c<=cc;c++)REFS.push(K(c,r))
 return{k:4,c1:a,r1:b,c2:cc,r2:dd}}
 REFS.push(K(col,row));return{k:3,c:col,r:row}}
-PI+=w.length;const up=w.toUpperCase();if(up=='TRUE')return{k:2,v:true};if(up=='FALSE')return{k:2,v:false};return{k:9}}
 PI++;return{k:0,v:0}}
 const parse=f=>{PS=f;PI=0;REFS=[];const a=BIN(0);return{a,refs:REFS}}
 const pc=x=>{if(x[0]=='='){const{a,refs}=parse(x.slice(1));return{a,refs,f:1}}
@@ -94,7 +95,7 @@ if(nm=='MIN'||nm=='MAX')return ns.length?M[nm[1]=='I'?'min':'max'](...ns):0
 if(nm=='AVERAGE'&&!ns.length)return DIV
 let s=0;for(const x of ns)s+=x;return fin(nm=='AVERAGE'?s/ns.length:s)}
 case'COUNT':{L||TH(VAL);let n2=0
-for(const g of A){if(R(g)){for(const u of c2(g))if(iN(u))n2++}else{let v;try{v=ev(g)}catch{continue}if(iN(v)||iB(v))n2++;else if(iS(v)&&!iE(tN(v)))n2++}}
+for(const g of A){if(R(g)){for(const u of c2(g))if(iN(u))n2++}else{let v;try{v=ev(g)}catch{continue}if(iN(v)||iB(v)||iS(v)&&!iE(tN(v)))n2++}}
 return n2}
 case'VLOOKUP':{(L<3||L>4)&&TH(VAL);const val=ev(A[0]);if(val===null)return NA
 if(!R(A[1]))return VAL;const col=tI(ev(A[2])),ap=L==4?toB(ev(A[3])):true
@@ -109,10 +110,10 @@ if(h>1&&w>1)return NA;const i=lk(val,rect(c1,r1,c2,r2),type);return i<0?NA:i+1}
 case'CONCAT':{L||TH(VAL);let o=''
 for(const g of A){if(R(g)){for(const u of c2(g)){if(iE(u))return u;o+=TOT(u)}}else o+=TOT(ev(g))}
 return o}
-case'LEFT':case'RIGHT':{(L<1||L>2)&&TH(VAL);const t=TOT(ev(A[0])),n2=L==2?tI(ev(A[1])):1;if(n2<0)return VAL;return nm=='LEFT'?t.slice(0,n2):(n2>=t.length?t:t.slice(t.length-n2))}
+case'LEFT':case'RIGHT':{(L<1||L>2)&&TH(VAL);const t=TOT(ev(A[0])),n2=L==2?tI(ev(A[1])):1;if(n2<0)return VAL;return nm=='LEFT'?t.slice(0,n2):t.slice(M.max(0,t.length-n2))}
 case'LEN':L!=1&&TH(VAL);return TOT(ev(A[0])).length
 case'DATE':{L!=3&&TH(VAL);const y=tI(ev(A[0])),mo=tI(ev(A[1])),d=tI(ev(A[2]));if(y<1900||y>9999)return NUM;const sr=dateSerial(y,mo,d);return FIN(sr)&&vs(sr)?sr:NUM}
-case'YEAR':case'MONTH':case'DAY':{L!=1&&TH(VAL);const sr=F(toN(ev(A[0])));if(!vs(sr))return NUM;const q=fromSerial(sr);return nm=='YEAR'?q[0]:nm=='MONTH'?q[1]:q[2]}}
+case'YEAR':case'MONTH':case'DAY':{L!=1&&TH(VAL);const sr=F(toN(ev(A[0])));if(!vs(sr))return NUM;return fromSerial(sr)['YMD'.indexOf(nm[0])]}}
 return NAME}
 const mark=()=>{const G=new Map(),fk=[]
 for(const[k,cell]of CL){if(!cell.f)continue;fk.push(k);const t=new Set();for(const r of cell.refs){const x=CL.get(r);if(x&&x.f)t.add(r)}G.set(k,t)}
