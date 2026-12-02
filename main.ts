@@ -1,12 +1,12 @@
 import*as f from'node:fs'
 const M=Math,FIN=Number.isFinite,iE=v=>v!==null&&typeof v=='object'
 const[DIV,VAL,REF,NAME,NA,NUM,CIRC]='#DIV/0! #VALUE! #REF! #NAME? #N/A #NUM! #CIRC!'.split(' ').map(e=>({e}))
-const TH=e=>{throw e},ck=v=>iE(v)?TH(v):v,NT=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?$/,tN=s=>{const t=s.trim();return!NT.test(t)?VAL:t.endsWith('%')?+t.slice(0,-1)/100:+t},iN=v=>typeof v=='number',iS=v=>typeof v=='string',iB=v=>typeof v=='boolean',toN=v=>v===null?0:iN(v)?v:iB(v)?+v:iS(v)?ck(tN(v)):TH(v),TOT=v=>v===null?'':iS(v)?v:iB(v)?(v?'TRUE':'FALSE'):iN(v)?''+ +v.toPrecision(15):TH(v),toB=v=>v===null?false:iB(v)?v:iN(v)?v!==0:iS(v)?(v.toUpperCase()=='TRUE'||(v.toUpperCase()=='FALSE'?false:TH(VAL))):TH(v),tI=v=>M.trunc(toN(v)),fmt=v=>v===null?'0':iN(v)?''+v:iS(v)?JSON.stringify(v):iE(v)?v.e:TOT(v),K=(c,r)=>c*1000+r,CC=x=>x.toUpperCase().charCodeAt(0)-64,RR=/^\$?([A-Za-z])\$?(\d+)/,tr=v=>iN(v)?0:iS(v)?1:2,bl=o=>iS(o)?'':iB(o)?false:0,cmp3=(a,b)=>{const t=tr(a);if(t==0)return a<b?-1:a>b?1:0;if(t==1){const x=a.toLowerCase(),y=b.toLowerCase();return x<y?-1:x>y?1:0}return a===b?0:a?1:-1},vs=s=>s>=61&&s<2958466
+const TH=e=>{throw e},ck=v=>iE(v)?TH(v):v,NT=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?$/,tN=s=>{const t=s.trim();return!NT.test(t)?VAL:t.endsWith('%')?+t.slice(0,-1)/100:+t},iN=v=>typeof v=='number',iS=v=>typeof v=='string',iB=v=>typeof v=='boolean',toN=v=>v===null?0:iN(v)?v:iB(v)?+v:iS(v)?ck(tN(v)):TH(v),TOT=v=>v===null?'':iS(v)?v:iB(v)?(v?'TRUE':'FALSE'):iN(v)?''+ +v.toPrecision(15):TH(v),toB=v=>v===null?false:iB(v)?v:iN(v)?v!==0:iS(v)?(v.toUpperCase()=='TRUE'||(v.toUpperCase()=='FALSE'?false:TH(VAL))):TH(v),tI=v=>M.trunc(toN(v)),fmt=v=>v===null?'0':iN(v)?''+v:iS(v)?JSON.stringify(v):iE(v)?v.e:TOT(v),K=(c,r)=>c*1000+r,CC=x=>x.charCodeAt(0)-64,RR=/^\$?([A-Z])\$?([1-9]\d{0,2})(?![\dA-Za-z])/,tr=v=>iN(v)?0:iS(v)?1:2,bl=o=>iS(o)?'':iB(o)?false:0,cmp3=(a,b)=>{const t=tr(a);if(t==0)return a<b?-1:a>b?1:0;if(t==1){const x=a.toLowerCase(),y=b.toLowerCase();return x<y?-1:x>y?1:0}return a===b?0:a?1:-1},vs=s=>s>=61&&s<2958466
 let CL,CA,PS,PI,REFS
 const W=()=>{while(PS[PI]==' ')PI++},PK=()=>(W(),PS[PI]),EAT=t=>PK()==t&&++PI,OPS=[['<=','>=','<>','=','<','>'],['&'],['+','-'],['*','/']],BIN=l=>{if(l>3)return PW()
 let a=BIN(l+1)
 for(;;){W();let op=null;for(const o of OPS[l])if(PS.startsWith(o,PI)){op=o;break}if(!op)break;PI+=op.length;a={k:5,op,a,b:BIN(l+1)}}return a},PW=()=>{let a=UN();while(PK()=='^'){PI++;a={k:5,op:'^',a,b:UN()}}return a},UN=()=>{const c=PK();if(c=='-'||c=='+'){PI++;return{k:6,op:c,x:UN()}}return PF()},PF=()=>{let a=PR();while(PK()=='%'){PI++;a={k:7,x:a}}return a},PR=()=>{W();const s=PS,c=s[PI]
-if(c=='('){PI++;const n=BIN(0);EAT(')');return n}if(c=='"'){const m=/^"((?:[^"]|"")*)"/.exec(s.slice(PI));PI+=m[0].length;return{k:1,v:m[1].replaceAll('""','"')}}if(/\d/.test(c)){const m=/^\d+(\.\d+)?/.exec(s.slice(PI));PI+=m[0].length;return{k:0,v:+m[0]}}const m=/^\$?[A-Za-z]+\$?\d*/.exec(s.slice(PI))
+if(c=='('){PI++;const n=BIN(0);EAT(')');return n}if(c=='"'){const m=/^"((?:[^"]|"")*)"/.exec(s.slice(PI));PI+=m[0].length;return{k:1,v:m[1].replaceAll('""','"')}}if(/\d/.test(c)){const m=/^\d+(\.\d+)?/.exec(s.slice(PI));PI+=m[0].length;return{k:0,v:+m[0]}}const m=/^\$?[A-Za-z]+\$?\w*/.exec(s.slice(PI))
 if(m){const w=m[0];PI+=w.length;const rm=RR.exec(w)
 if(!rm){let j=PI;while(s[j]==' ')j++
 if(s[j]=='('){PI=j+1;const A=[];W();if(s[PI]!=')'){A.push(BIN(0));while(EAT(','))A.push(BIN(0))}EAT(')');return{k:8,N:w.toUpperCase(),A}}const up=w.toUpperCase();return up=='TRUE'||up=='FALSE'?{k:2,v:up=='TRUE'}:{k:8,N:'',A:[]}}const col=CC(rm[1]),row=+rm[2];let c=col,r=row,k=3
@@ -31,16 +31,16 @@ const c=tr(av)-tr(bv)||cmp3(av,bv)
 return op=='='?!c:op=='<>'?!!c:op=='<'?c<0:op=='>'?c>0:op=='<='?c<1:c>-1},rect=(c1,r1,c2,r2)=>{const o=[];for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)o.push(cv(c,r));return o},c2=n=>R(n)?rect(n.c1,n.r1,n.c2,n.r2):[ev(n)],R=x=>x.k==3|x.k==4,AY=c=>c||TH(VAL),RV=A=>{const v=ev(A[0]);if(v===null)TH(NA);if(!R(A[1]))TH(VAL);return[v,A[1]]};const cl=n=>{const nm=n.N,A=n.A,L=A.length
 switch(nm){
 case'IF':AY(L>1&&L<4);return toB(ev(A[0]))?ev(A[1]):L==3?ev(A[2]):false
-case'SUM':case'AVERAGE':case'MIN':case'MAX':{AY(L);const ns=[]
+case'SUM':case'AVERAGE':case'MIN':case'MAX':{const ns=[]
 for(const g of A){if(R(g)){for(const u of c2(g)){if(iE(u))return u;if(iN(u))ns.push(u)}}else ns.push(toN(ev(g)))}if(nm=='MIN'||nm=='MAX')return ns.length?M[nm[1]=='I'?'min':'max'](...ns):0
 if(nm=='AVERAGE'&&!ns.length)return DIV
-let s=0;for(const x of ns)s+=x;return fin(nm=='AVERAGE'?s/ns.length:s)}case'COUNT':{AY(L);let n2=0
+let s=0;for(const x of ns)s+=x;return fin(nm=='AVERAGE'?s/ns.length:s)}case'COUNT':{let n2=0
 for(const g of A){if(R(g)){for(const u of c2(g))if(iN(u))n2++}else{let v;try{v=ev(g)}catch{continue}if(iN(v)||iB(v)||iS(v)&&!iE(tN(v)))n2++}}return n2}case'VLOOKUP':{AY(L>2&&L<5);const[val,{c1,r1,r2,w}]=RV(A),col=tI(ev(A[2])),ap=L==4?toB(ev(A[3])):true
 if(col<1)return VAL;if(col>w)return REF
 const i=lk(val,rect(c1,r1,c1,r2),ap?1:0);return i<0?NA:cv(c1+col-1,r1+i)}case'INDEX':{AY(L>1&&L<4);if(!R(A[0]))return VAL
 const{c1,r1,h,w}=A[0],a1=tI(ev(A[1])),o1=h==1&&w>1,row=L==2&&o1?1:a1,col=L>2?tI(ev(A[2])):o1?a1:1
 if(row<1||col<1)return VAL;if(row>h||col>w)return REF;return cv(c1+col-1,r1+row-1)}case'MATCH':{AY(L>1&&L<4);const[val,{c1,r1,c2,r2,h,w}]=RV(A),type=L==3?M.sign(tI(ev(A[2]))):1
-if(h>1&&w>1)return NA;const i=lk(val,rect(c1,r1,c2,r2),type);return i<0?NA:i+1}case'CONCAT':{AY(L);let o=''
+if(h>1&&w>1)return NA;const i=lk(val,rect(c1,r1,c2,r2),type);return i<0?NA:i+1}case'CONCAT':{let o=''
 for(const g of A)for(const u of c2(g)){if(iE(u))return u;o+=TOT(u)}return o}case'LEFT':case'RIGHT':{AY(L&&L<3);const t=TOT(ev(A[0])),n2=L==2?tI(ev(A[1])):1;if(n2<0)return VAL;return nm=='LEFT'?t.slice(0,n2):n2?t.slice(-n2):''}case'LEN':AY(L==1);return TOT(ev(A[0])).length
 case'DATE':{AY(L==3);const[y,mo,d]=A.map(g=>tI(ev(g)));if(y<1900||y>9999)return NUM;const sr=(Date.UTC(y,mo-1,d)-EP)/864e5;return FIN(sr)&&vs(sr)?sr:NUM}case'YEAR':case'MONTH':case'DAY':{AY(L==1);const sr=M.floor(toN(ev(A[0])));if(!vs(sr))return NUM;return+new Date(EP+sr*864e5).toISOString().split(/\D/)['YMD'.indexOf(nm[0])]}}return NAME},mark=()=>{for(const[S,cell]of CL){if(!cell.a)continue
 const sn=new Set(),st=[...cell.refs]
