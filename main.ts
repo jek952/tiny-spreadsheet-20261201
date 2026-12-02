@@ -56,8 +56,6 @@ let b=-1;for(let i=0;i<cells.length;i++){const c=cc(cells[i]);if(c===null)contin
 if(type==0){if(c==0)return i}else if(c*type<=0)b=i;else break}
 return b}
 const EP=Date.UTC(1899,11,30)
-const dateSerial=(y,mo,d)=>(Date.UTC(y,mo-1,d)-EP)/864e5
-const fromSerial=sr=>{const d=new Date(EP+sr*864e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]}
 const cv=(c,r)=>{const k=K(c,r),cell=CL.get(k);if(!cell)return null;if(!cell.f)return cell.raw;if(CI.has(k))return CIRC;return ec(k)}
 const ec=k=>{if(CA.has(k))return CA.get(k);let v;try{v=ev(CL.get(k).a)}catch(e){v=iE(e)?e:TH(e)}CA.set(k,v);return v}
 const ev=n=>{switch(n.k){
@@ -105,12 +103,12 @@ if(row<1||col<1)return VAL;if(row>h||col>w)return REF;return cv(c1+col-1,r1+row-
 case'MATCH':{AY(L>1&&L<4);const[val,c1,r1,c2,r2,h,w]=RV(A),type=L==3?M.sign(tI(ev(A[2]))):1
 if(h>1&&w>1)return NA;const i=lk(val,rect(c1,r1,c2,r2),type);return i<0?NA:i+1}
 case'CONCAT':{AY(L);let o=''
-for(const g of A){if(R(g)){for(const u of c2(g)){if(iE(u))return u;o+=TOT(u)}}else o+=TOT(ev(g))}
+for(const g of A)for(const u of c2(g)){if(iE(u))return u;o+=TOT(u)}
 return o}
 case'LEFT':case'RIGHT':{AY(L&&L<3);const t=TOT(ev(A[0])),n2=L==2?tI(ev(A[1])):1;if(n2<0)return VAL;return nm=='LEFT'?t.slice(0,n2):t.slice(M.max(0,t.length-n2))}
 case'LEN':AY(L==1);return TOT(ev(A[0])).length
-case'DATE':{AY(L==3);const y=tI(ev(A[0])),mo=tI(ev(A[1])),d=tI(ev(A[2]));if(y<1900||y>9999)return NUM;const sr=dateSerial(y,mo,d);return FIN(sr)&&vs(sr)?sr:NUM}
-case'YEAR':case'MONTH':case'DAY':{AY(L==1);const sr=F(toN(ev(A[0])));if(!vs(sr))return NUM;return fromSerial(sr)['YMD'.indexOf(nm[0])]}}
+case'DATE':{AY(L==3);const[y,mo,d]=A.map(g=>tI(ev(g)));if(y<1900||y>9999)return NUM;const sr=(Date.UTC(y,mo-1,d)-EP)/864e5;return FIN(sr)&&vs(sr)?sr:NUM}
+case'YEAR':case'MONTH':case'DAY':{AY(L==1);const sr=F(toN(ev(A[0])));if(!vs(sr))return NUM;const d=new Date(EP+sr*864e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]['YMD'.indexOf(nm[0])]}}
 return NAME}
 const mark=()=>{for(const[S,cell]of CL){if(!cell.f)continue
 const sn=new Set(),st=[...cell.refs]
