@@ -48,9 +48,8 @@ return{k:4,c1:a,r1:b,c2:cc,r2:dd}}
 REFS.push(K(col,row));return{k:3,c:col,r:row}}
 PI++;return{k:0,v:0}}
 const parse=f=>{PS=f;PI=0;REFS=[];const a=BIN(0);return{a,refs:REFS}}
-const pc=x=>{if(x[0]=='='){const{a,refs}=parse(x.slice(1));return{a,refs,f:1}}
-let v;if(x[0]=="'")v=x.slice(1);else if(x=='TRUE')v=true;else if(x=='FALSE')v=false;else if(/^-?\d+(\.\d+)?$/.test(x))v=+x;else v=x
-return{raw:v,f:0}}
+const pc=x=>{if(x[0]=='='){const r=parse(x.slice(1));r.f=1;return r}
+return{raw:x[0]=="'"?x.slice(1):x=='TRUE'?true:x=='FALSE'?false:/^-?\d+(\.\d+)?$/.test(x)?+x:x,f:0}}
 const lk=(val,cells,type)=>{const vt=tr(val)
 const cc=c=>c===null||iE(c)||tr(c)!=vt?null:cmp3(c,val)
 let b=-1;for(let i=0;i<cells.length;i++){const c=cc(cells[i]);if(c===null)continue
@@ -115,10 +114,9 @@ case'LEN':L!=1&&TH(VAL);return TOT(ev(A[0])).length
 case'DATE':{L!=3&&TH(VAL);const y=tI(ev(A[0])),mo=tI(ev(A[1])),d=tI(ev(A[2]));if(y<1900||y>9999)return NUM;const sr=dateSerial(y,mo,d);return FIN(sr)&&vs(sr)?sr:NUM}
 case'YEAR':case'MONTH':case'DAY':{L!=1&&TH(VAL);const sr=F(toN(ev(A[0])));if(!vs(sr))return NUM;return fromSerial(sr)['YMD'.indexOf(nm[0])]}}
 return NAME}
-const mark=()=>{const G=new Map(),fk=[]
-for(const[k,cell]of CL){if(!cell.f)continue;fk.push(k);const t=new Set();for(const r of cell.refs){const x=CL.get(r);if(x&&x.f)t.add(r)}G.set(k,t)}
-for(const S of fk){const sn=new Set(),st=[...G.get(S)]
-while(st.length){const v=st.pop();if(v===S){CI.add(S);break}if(sn.has(v))continue;sn.add(v);for(const w of G.get(v)||[])st.push(w)}}}
+const mark=()=>{for(const[S,cell]of CL){if(!cell.f)continue
+const sn=new Set(),st=[...cell.refs]
+while(st.length){const v=st.pop();if(v===S){CI.add(S);break}if(sn.has(v))continue;sn.add(v);const x=CL.get(v);if(x&&x.f)for(const w of x.refs)st.push(w)}}}
 const ewb=text=>{CL=new Map();CA=new Map();CI=new Set()
 for(const line of text.split('\n')){const t=line.indexOf('\t');if(t<0)continue
 const ref=line.slice(0,t)
