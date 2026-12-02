@@ -1,5 +1,4 @@
 import{mkdirSync as MK,readdirSync as RD,readFileSync as RF,writeFileSync as WF}from'node:fs'
-import{join as J}from'node:path'
 const M=Math,F=M.floor,FIN=Number.isFinite
 const E=c=>({e:c}),iE=v=>v!==null&&typeof v=='object',DIV=E('#DIV/0!'),VAL=E('#VALUE!'),REF=E('#REF!'),NAME=E('#NAME?'),NA=E('#N/A'),NUM=E('#NUM!'),CIRC=E('#CIRC!')
 const TH=e=>{throw e},ck=v=>iE(v)?TH(v):v
@@ -78,7 +77,7 @@ if(op=='/')return nb===0?TH(DIV):fin(na/nb)
 if(op=='^'){if(na===0&&nb===0)return TH(NUM);if(na===0&&nb<0)return TH(DIV);if(na<0&&nb%1)return TH(NUM);return fin(M.pow(na,nb))}
 return fin(op=='+'?na+nb:op=='-'?na-nb:na*nb)}
 const cp=(op,a,b)=>{let av=a,bv=b
-if(av===null&&bv===null){av=0;bv=0}else if(av===null)av=bl(bv);else if(bv===null)bv=bl(av)
+if(av===null)av=bv===null?0:bl(bv);if(bv===null)bv=bl(av)
 const ta=tr(av),tb=tr(bv),c=ta!=tb?ta-tb:cmp3(av,bv)
 return op=='='?c==0:op=='<>'?c!=0:op=='<'?c<0:op=='>'?c>0:op=='<='?c<=0:c>=0}
 const rect=(c1,r1,c2,r2)=>{const o=[];for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)o.push(cv(c,r));return o}
@@ -130,4 +129,4 @@ for(const k of order){const ref=String.fromCharCode(64+F(k/1000))+k%1000
 out.push(ref+'\t'+fmt(CI.has(k)?CIRC:ec(k))+'\n')}
 return out.join('')}
 const I=process.env.MAKEFUN_INPUT_DIR??'/input',O=process.env.MAKEFUN_OUTPUT_DIR??'/output'
-for(const id of RD(I).sort()){MK(J(O,id),{recursive:true});WF(J(O,id,'values.txt'),ewb(RF(J(I,id,'workbook.txt'),'utf8')))}
+for(const id of RD(I).sort()){const d=O+'/'+id;MK(d,{recursive:true});WF(d+'/values.txt',ewb(RF(I+'/'+id+'/workbook.txt','utf8')))}
