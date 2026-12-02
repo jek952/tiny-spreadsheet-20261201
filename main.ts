@@ -1,6 +1,6 @@
 import*as f from'node:fs'
-const M=Math,FIN=Number.isFinite,E=c=>({e:c}),iE=v=>v!==null&&typeof v=='object'
-const[DIV,VAL,REF,NAME,NA,NUM,CIRC]='#DIV/0! #VALUE! #REF! #NAME? #N/A #NUM! #CIRC!'.split(' ').map(E)
+const M=Math,FIN=Number.isFinite,iE=v=>v!==null&&typeof v=='object'
+const[DIV,VAL,REF,NAME,NA,NUM,CIRC]='#DIV/0! #VALUE! #REF! #NAME? #N/A #NUM! #CIRC!'.split(' ').map(e=>({e}))
 const TH=e=>{throw e},ck=v=>iE(v)?TH(v):v,NT=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?$/,tN=s=>{const t=s.trim();return!NT.test(t)?VAL:t.endsWith('%')?+t.slice(0,-1)/100:+t},iN=v=>typeof v=='number',iS=v=>typeof v=='string',iB=v=>typeof v=='boolean',toN=v=>v===null?0:iN(v)?v:iB(v)?+v:iS(v)?ck(tN(v)):TH(v),TOT=v=>v===null?'':iS(v)?v:iB(v)?(v?'TRUE':'FALSE'):iN(v)?''+ +v.toPrecision(15):TH(v),toB=v=>v===null?false:iB(v)?v:iN(v)?v!==0:iS(v)?(v.toUpperCase()=='TRUE'||(v.toUpperCase()=='FALSE'?false:TH(VAL))):TH(v),tI=v=>M.trunc(toN(v)),fmt=v=>v===null?'0':iN(v)?''+v:iS(v)?JSON.stringify(v):iE(v)?v.e:TOT(v),K=(c,r)=>c*1000+r,CC=x=>x.toUpperCase().charCodeAt(0)-64,RR=/^\$?([A-Za-z])\$?(\d+)/,tr=v=>iN(v)?0:iS(v)?1:2,bl=o=>iS(o)?'':iB(o)?false:0,cmp3=(a,b)=>{const t=tr(a);if(t==0)return a<b?-1:a>b?1:0;if(t==1){const x=a.toLowerCase(),y=b.toLowerCase();return x<y?-1:x>y?1:0}return a===b?0:a?1:-1},vs=s=>s>=61&&s<2958466
 let CL,CA,PS,PI,REFS
 const W=()=>{while(PS[PI]==' ')PI++},PK=()=>(W(),PS[PI]),EAT=t=>PK()==t&&++PI,OPS=[['<=','>=','<>','=','<','>'],['&'],['+','-'],['*','/']],BIN=l=>{if(l>3)return PW()
@@ -18,8 +18,8 @@ const cc=c=>c===null||iE(c)||tr(c)!=vt?null:cmp3(c,val)
 let b=-1;for(let i=0;i<cells.length;i++){const c=cc(cells[i]);if(c===null)continue
 if(type==0){if(c==0)return i}else if(c*type<=0)b=i;else break}return b},EP=-22091616e5,cv=(c,r)=>{const k=K(c,r),cell=CL.get(k);return cell?cell.a?ec(k):cell.raw:null},ec=k=>{if(CA.has(k))return CA.get(k);let v;try{v=ev(CL.get(k).a)}catch(e){v=e}CA.set(k,v);return v},ev=n=>{switch(n.k){
 case 3:return cv(n.c1,n.r1)
-case 4:return TH(VAL)
-case 6:{const x=toN(ev(n.x));return n.op=='-'?(x?-x:0):x}case 7:return toN(ev(n.x))/100
+case 4:TH(VAL)
+case 6:{const x=toN(ev(n.x));return n.op=='-'?0-x:x}case 7:return toN(ev(n.x))/100
 case 5:return eb(n)
 case 8:return ck(cl(n))
 default:return n.v}},fin=r=>FIN(r)?r:TH(NUM),eb=n=>{const op=n.op,a=ev(n.a)
@@ -28,7 +28,7 @@ if(!'+-*/^'.includes(op)){ck(a);return cp(op,a,ck(ev(n.b)))}const na=toN(a),nb=t
 if(op=='/')return nb?fin(na/nb):TH(DIV)
 if(op=='^'){if(!na){if(!nb)TH(NUM);if(nb<0)TH(DIV)}if(na<0&&nb%1)return TH(NUM);return fin(M.pow(na,nb))}return fin(op=='+'?na+nb:op=='-'?na-nb:na*nb)};const cp=(op,av,bv)=>{if(av===null)av=bv===null?0:bl(bv);if(bv===null)bv=bl(av)
 const c=tr(av)-tr(bv)||cmp3(av,bv)
-return op=='='?!c:op=='<>'?!!c:op=='<'?c<0:op=='>'?c>0:op=='<='?c<1:c>-1},rect=(c1,r1,c2,r2)=>{const o=[];for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)o.push(cv(c,r));return o},c2=n=>R(n)?rect(n.c1,n.r1,n.c2,n.r2):[ev(n)],R=x=>x.k==3||x.k==4,AY=c=>c||TH(VAL),RV=A=>{const v=ev(A[0]);if(v===null)TH(NA);if(!R(A[1]))TH(VAL);return[v,A[1]]};const cl=n=>{const nm=n.N,A=n.A,L=A.length
+return op=='='?!c:op=='<>'?!!c:op=='<'?c<0:op=='>'?c>0:op=='<='?c<1:c>-1},rect=(c1,r1,c2,r2)=>{const o=[];for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)o.push(cv(c,r));return o},c2=n=>R(n)?rect(n.c1,n.r1,n.c2,n.r2):[ev(n)],R=x=>x.k==3|x.k==4,AY=c=>c||TH(VAL),RV=A=>{const v=ev(A[0]);if(v===null)TH(NA);if(!R(A[1]))TH(VAL);return[v,A[1]]};const cl=n=>{const nm=n.N,A=n.A,L=A.length
 switch(nm){
 case'IF':AY(L>1&&L<4);return toB(ev(A[0]))?ev(A[1]):L==3?ev(A[2]):false
 case'SUM':case'AVERAGE':case'MIN':case'MAX':{AY(L);const ns=[]
@@ -50,4 +50,4 @@ const ref=line.slice(0,t),c=pc(line.slice(t+1));c.R=ref;CL.set(K(CC(ref[0]),+ref
 let out=''
 for(const[k,cell]of CL)if(cell.a)out+=cell.R+'\t'+fmt(ec(k))+'\n'
 return out};const{MAKEFUN_INPUT_DIR:I='/input',MAKEFUN_OUTPUT_DIR:O='/output'}=process.env
-for(const id of f.readdirSync(I).sort()){const d=O+'/'+id;f.mkdirSync(d,{recursive:true});f.writeFileSync(d+'/values.txt',ewb(f.readFileSync(I+'/'+id+'/workbook.txt','utf8')))}
+for(const id of f.readdirSync(I)){const d=O+'/'+id;f.mkdirSync(d,{recursive:true});f.writeFileSync(d+'/values.txt',ewb(f.readFileSync(I+'/'+id+'/workbook.txt','utf8')))}
