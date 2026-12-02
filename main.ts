@@ -6,7 +6,7 @@ const NT=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?$/
 const tN=s=>{const t=s.trim();return t==''||!NT.test(t)?VAL:t.endsWith('%')?+t.slice(0,-1)/100:+t}
 const iN=v=>typeof v=='number',iS=v=>typeof v=='string',iB=v=>typeof v=='boolean'
 const toN=v=>v===null?0:iN(v)?v:iB(v)?+v:iS(v)?ck(tN(v)):TH(v)
-const TOT=v=>v===null?'':iS(v)?v:iB(v)?(v?'TRUE':'FALSE'):iN(v)?(v===0?'0':''+ +v.toPrecision(15)):TH(v)
+const TOT=v=>v===null?'':iS(v)?v:iB(v)?(v?'TRUE':'FALSE'):iN(v)?''+ +v.toPrecision(15):TH(v)
 const toB=v=>v===null?false:iB(v)?v:iN(v)?v!==0:iS(v)?(v.toUpperCase()=='TRUE'||(v.toUpperCase()=='FALSE'?false:TH(VAL))):TH(v)
 const tI=v=>M.trunc(toN(v))
 const fmt=v=>v===null?'0':iN(v)?''+v:iB(v)?(v?'TRUE':'FALSE'):iS(v)?JSON.stringify(v):v.e
@@ -90,8 +90,7 @@ switch(nm){
 case'IF':(L<2||L>3)&&TH(VAL);return toB(ev(A[0]))?ev(A[1]):L==3?ev(A[2]):false
 case'SUM':case'AVERAGE':case'MIN':case'MAX':{L||TH(VAL);const ns=[]
 for(const g of A){if(R(g)){for(const u of c2(g)){if(iE(u))return u;if(iN(u))ns.push(u)}}else ns.push(toN(ev(g)))}
-if(nm=='MIN')return ns.length?M.min(...ns):0
-if(nm=='MAX')return ns.length?M.max(...ns):0
+if(nm=='MIN'||nm=='MAX')return ns.length?M[nm[1]=='I'?'min':'max'](...ns):0
 if(nm=='AVERAGE'&&!ns.length)return DIV
 let s=0;for(const x of ns)s+=x;return fin(nm=='AVERAGE'?s/ns.length:s)}
 case'COUNT':{L||TH(VAL);let n2=0
@@ -119,14 +118,14 @@ const mark=()=>{const G=new Map(),fk=[]
 for(const[k,cell]of CL){if(!cell.f)continue;fk.push(k);const t=new Set();for(const r of cell.refs){const x=CL.get(r);if(x&&x.f)t.add(r)}G.set(k,t)}
 for(const S of fk){const sn=new Set(),st=[...G.get(S)]
 while(st.length){const v=st.pop();if(v===S){CI.add(S);break}if(sn.has(v))continue;sn.add(v);for(const w of G.get(v)||[])st.push(w)}}}
-const ewb=text=>{CL=new Map();CA=new Map();CI=new Set();const order=[]
+const ewb=text=>{CL=new Map();CA=new Map();CI=new Set()
 for(const line of text.split('\n')){const t=line.indexOf('\t');if(t<0)continue
-const ref=line.slice(0,t),cell=pc(line.slice(t+1)),k=K(CC(ref[0]),+ref.slice(1))
-CL.set(k,cell);if(cell.f)order.push(k)}
+const ref=line.slice(0,t)
+CL.set(K(CC(ref[0]),+ref.slice(1)),pc(line.slice(t+1)))}
 mark()
-const out=[]
-for(const k of order){const ref=String.fromCharCode(64+F(k/1000))+k%1000
-out.push(ref+'\t'+fmt(CI.has(k)?CIRC:ec(k))+'\n')}
-return out.join('')}
+let out=''
+for(const[k,cell]of CL)if(cell.f){const ref=String.fromCharCode(64+F(k/1000))+k%1000
+out+=ref+'\t'+fmt(CI.has(k)?CIRC:ec(k))+'\n'}
+return out}
 const I=process.env.MAKEFUN_INPUT_DIR??'/input',O=process.env.MAKEFUN_OUTPUT_DIR??'/output'
 for(const id of RD(I).sort()){const d=O+'/'+id;MK(d,{recursive:true});WF(d+'/values.txt',ewb(RF(I+'/'+id+'/workbook.txt','utf8')))}
