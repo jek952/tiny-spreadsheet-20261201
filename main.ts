@@ -1,12 +1,12 @@
-import{mkdirSync as MK,readdirSync as RD,readFileSync as RF,writeFileSync as WF}from'node:fs'
+import*as f from'node:fs'
 const M=Math,FIN=Number.isFinite,E=c=>({e:c}),iE=v=>v!==null&&typeof v=='object'
 const[DIV,VAL,REF,NAME,NA,NUM,CIRC]='#DIV/0! #VALUE! #REF! #NAME? #N/A #NUM! #CIRC!'.split(' ').map(E)
 const TH=e=>{throw e},ck=v=>iE(v)?TH(v):v,NT=/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?%?$/,tN=s=>{const t=s.trim();return t==''||!NT.test(t)?VAL:t.endsWith('%')?+t.slice(0,-1)/100:+t},iN=v=>typeof v=='number',iS=v=>typeof v=='string',iB=v=>typeof v=='boolean',toN=v=>v===null?0:iN(v)?v:iB(v)?+v:iS(v)?ck(tN(v)):TH(v),TOT=v=>v===null?'':iS(v)?v:iB(v)?(v?'TRUE':'FALSE'):iN(v)?''+ +v.toPrecision(15):TH(v),toB=v=>v===null?false:iB(v)?v:iN(v)?v!==0:iS(v)?(v.toUpperCase()=='TRUE'||(v.toUpperCase()=='FALSE'?false:TH(VAL))):TH(v),tI=v=>M.trunc(toN(v)),fmt=v=>v===null?'0':iN(v)?''+v:iB(v)?(v?'TRUE':'FALSE'):iS(v)?JSON.stringify(v):v.e,K=(c,r)=>c*1000+r,CC=x=>x.toUpperCase().charCodeAt(0)-64,RR=/^\$?([A-Za-z])\$?(\d+)$/,tr=v=>iN(v)?0:iS(v)?1:2,bl=o=>iS(o)?'':iB(o)?false:0,cmp3=(a,b)=>{const t=tr(a);if(t==0)return a<b?-1:a>b?1:0;if(t==1){const x=a.toLowerCase(),y=b.toLowerCase();return x<y?-1:x>y?1:0}return a===b?0:a?1:-1},vs=s=>s>=61&&s<2958466
 let CL,CA,PS,PI,REFS
-const W=()=>{while(PS[PI]==' ')PI++},PK=()=>{W();return PS[PI]},EAT=t=>{W();if(PS.startsWith(t,PI)){PI+=t.length;return 1}return 0},OPS=[['<=','>=','<>','=','<','>'],['&'],['+','-'],['*','/']],BIN=l=>{if(l>3)return PW()
+const W=()=>{while(PS[PI]==' ')PI++},PK=()=>(W(),PS[PI]),EAT=t=>PK()==t&&++PI,OPS=[['<=','>=','<>','=','<','>'],['&'],['+','-'],['*','/']],BIN=l=>{if(l>3)return PW()
 let a=BIN(l+1)
 for(;;){W();let op=null;for(const o of OPS[l])if(PS.startsWith(o,PI)){op=o;break}if(!op)break;PI+=op.length;a={k:5,op,a,b:BIN(l+1)}}return a},PW=()=>{let a=UN();while(PK()=='^'){PI++;a={k:5,op:'^',a,b:UN()}}return a},UN=()=>{const c=PK();if(c=='-'||c=='+'){PI++;return{k:6,op:c,x:UN()}}return PF()},PF=()=>{let a=PR();while(PK()=='%'){PI++;a={k:7,x:a}}return a},PR=()=>{W();const s=PS,c=s[PI]
-if(c=='('){PI++;const n=BIN(0);EAT(')');return n}if(c=='"'){PI++;let o='';for(;;){const ch=s[PI++];if(ch=='"'){if(s[PI]=='"'){o+='"';PI++}else break}else o+=ch}return{k:1,v:o}}if(/[\d.]/.test(c)){const m=/^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(s.slice(PI));PI+=m[0].length;return{k:0,v:+m[0]}}const m=/^\$?[A-Za-z]+\$?\d*/.exec(s.slice(PI))
+if(c=='('){PI++;const n=BIN(0);EAT(')');return n}if(c=='"'){const m=/^"((?:[^"]|"")*)"/.exec(s.slice(PI));PI+=m[0].length;return{k:1,v:m[1].replaceAll('""','"')}}if(/\d/.test(c)){const m=/^\d+(\.\d+)?/.exec(s.slice(PI));PI+=m[0].length;return{k:0,v:+m[0]}}const m=/^\$?[A-Za-z]+\$?\d*/.exec(s.slice(PI))
 if(m){const w=m[0];PI+=w.length;const rm=RR.exec(w)
 if(!rm){let j=PI;while(s[j]==' ')j++
 if(s[j]=='('){PI=j+1;const A=[];W();if(s[PI]!=')'){A.push(BIN(0));while(EAT(','))A.push(BIN(0))}EAT(')');return{k:8,N:w.toUpperCase(),A}}const up=w.toUpperCase();return up=='TRUE'||up=='FALSE'?{k:2,v:up=='TRUE'}:{k:8,N:'',A:[]}}const col=CC(rm[1]),row=+rm[2];let c=col,r=row,k=3
@@ -51,4 +51,4 @@ const ref=line.slice(0,t),c=pc(line.slice(t+1));c.R=ref;CL.set(K(CC(ref[0]),+ref
 let out=''
 for(const[k,cell]of CL)if(cell.a)out+=cell.R+'\t'+fmt(ec(k))+'\n'
 return out};const{MAKEFUN_INPUT_DIR:I='/input',MAKEFUN_OUTPUT_DIR:O='/output'}=process.env
-for(const id of RD(I).sort()){const d=O+'/'+id;MK(d,{recursive:true});WF(d+'/values.txt',ewb(RF(I+'/'+id+'/workbook.txt','utf8')))}
+for(const id of f.readdirSync(I).sort()){const d=O+'/'+id;f.mkdirSync(d,{recursive:true});f.writeFileSync(d+'/values.txt',ewb(f.readFileSync(I+'/'+id+'/workbook.txt','utf8')))}
