@@ -1,5 +1,5 @@
 import{mkdirSync as MK,readdirSync as RD,readFileSync as RF,writeFileSync as WF}from'node:fs'
-const M=Math,F=M.floor,FIN=Number.isFinite
+const M=Math,FIN=Number.isFinite
 const E=c=>({e:c}),iE=v=>v!==null&&typeof v=='object'
 const[DIV,VAL,REF,NAME,NA,NUM,CIRC]='#DIV/0! #VALUE! #REF! #NAME? #N/A #NUM! #CIRC!'.split(' ').map(E)
 const TH=e=>{throw e},ck=v=>iE(v)?TH(v):v
@@ -108,19 +108,17 @@ return o}
 case'LEFT':case'RIGHT':{AY(L&&L<3);const t=TOT(ev(A[0])),n2=L==2?tI(ev(A[1])):1;if(n2<0)return VAL;return nm=='LEFT'?t.slice(0,n2):t.slice(M.max(0,t.length-n2))}
 case'LEN':AY(L==1);return TOT(ev(A[0])).length
 case'DATE':{AY(L==3);const[y,mo,d]=A.map(g=>tI(ev(g)));if(y<1900||y>9999)return NUM;const sr=(Date.UTC(y,mo-1,d)-EP)/864e5;return FIN(sr)&&vs(sr)?sr:NUM}
-case'YEAR':case'MONTH':case'DAY':{AY(L==1);const sr=F(toN(ev(A[0])));if(!vs(sr))return NUM;const d=new Date(EP+sr*864e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]['YMD'.indexOf(nm[0])]}}
+case'YEAR':case'MONTH':case'DAY':{AY(L==1);const sr=M.floor(toN(ev(A[0])));if(!vs(sr))return NUM;const d=new Date(EP+sr*864e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]['YMD'.indexOf(nm[0])]}}
 return NAME}
 const mark=()=>{for(const[S,cell]of CL){if(!cell.f)continue
 const sn=new Set(),st=[...cell.refs]
 while(st.length){const v=st.pop();if(v===S){CI.add(S);break}if(sn.has(v))continue;sn.add(v);const x=CL.get(v);if(x&&x.f)for(const w of x.refs)st.push(w)}}}
 const ewb=text=>{CL=new Map();CA=new Map();CI=new Set()
 for(const line of text.split('\n')){const t=line.indexOf('\t');if(t<0)continue
-const ref=line.slice(0,t)
-CL.set(K(CC(ref[0]),+ref.slice(1)),pc(line.slice(t+1)))}
+const ref=line.slice(0,t),c=pc(line.slice(t+1));c.R=ref;CL.set(K(CC(ref[0]),+ref.slice(1)),c)}
 mark()
 let out=''
-for(const[k,cell]of CL)if(cell.f){const ref=String.fromCharCode(64+F(k/1000))+k%1000
-out+=ref+'\t'+fmt(CI.has(k)?CIRC:ec(k))+'\n'}
+for(const[k,cell]of CL)if(cell.f)out+=cell.R+'\t'+fmt(CI.has(k)?CIRC:ec(k))+'\n'
 return out}
-const I=process.env.MAKEFUN_INPUT_DIR??'/input',O=process.env.MAKEFUN_OUTPUT_DIR??'/output'
+const{MAKEFUN_INPUT_DIR:I='/input',MAKEFUN_OUTPUT_DIR:O='/output'}=process.env
 for(const id of RD(I).sort()){const d=O+'/'+id;MK(d,{recursive:true});WF(d+'/values.txt',ewb(RF(I+'/'+id+'/workbook.txt','utf8')))}
